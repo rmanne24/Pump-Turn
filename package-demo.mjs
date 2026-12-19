@@ -4,9 +4,9 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
 
 const entries=[
- 'README.md','.gitignore','build.mjs','dev.mjs','local-db.mjs','package-demo.mjs','package.json','package-lock.json','wrangler.toml',
- 'drizzle/0000_village_history.sql','drizzle/0001_users.sql','src/actions.js','src/api.js','src/app.jsx','src/auth.js','src/client.js','src/downloads.html',
- 'src/format.js','src/model.js','src/offline.js','src/pdf.js','src/plan.js','src/pump.webp','src/style.css','src/words.js',
+ 'README.md','.gitignore','build.mjs','dev.mjs','local-db.mjs','package-demo.mjs','package.json','package-lock.json','render.yaml',
+ 'drizzle/0000_village_history.sql','drizzle/0001_users.sql','migrations/001_init.sql','src/actions.js','src/api.js','src/app.jsx','src/auth.js','src/client.js','src/downloads.html',
+ 'src/format.js','src/model.js','src/offline.js','src/pdf.js','src/pg-db.js','src/plan.js','src/pump.webp','src/server.js','src/style.css','src/words.js',
  'src/worker.js','tests/engine.test.js','tests/pdf.test.js','tests/system.test.js','tests/download.test.js'
 ]
 const packages=['@fontsource-variable/dm-sans','@fontsource/noto-sans-telugu','@fontsource/noto-sans-devanagari','@pdf-lib/standard-fonts','@pdf-lib/upng','pdf-lib','pdf-lib/node_modules/tslib','pako','react','react-dom','scheduler','lucide-react','fflate']

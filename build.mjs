@@ -2,7 +2,9 @@ import * as esbuild from 'esbuild'
 import {mkdir,cp,readFile,writeFile} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
 import {makeDownloads} from './package-demo.mjs'
-const app=await esbuild.build({entryPoints:['src/app.jsx'],bundle:true,minify:true,outdir:'dist/static',write:false,external:['*.woff2','*.webp'],define:{'process.env.NODE_ENV':'"production"'}})
+const rawApi=(process.env.API_URL||process.env.VITE_API_URL||'').trim()
+const apiBase=rawApi?(/^https?:\/\//.test(rawApi)?rawApi:`https://${rawApi}`).replace(/\/+$/,''):''
+const app=await esbuild.build({entryPoints:['src/app.jsx'],bundle:true,minify:true,outdir:'dist/static',write:false,external:['*.woff2','*.webp'],define:{'process.env.NODE_ENV':'"production"','process.env.PUMPTURN_API_URL':JSON.stringify(apiBase)}})
 const files={}
 const add=(name,mime,data)=>files['/'+name]=[mime,Buffer.from(data).toString('base64')]
 for(const a of app.outputFiles){const name=a.path.split(/[/\\]/).at(-1);add(name,name.endsWith('js')?'application/javascript':'text/css',a.contents)}

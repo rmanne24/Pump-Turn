@@ -73,8 +73,13 @@ export async function verifySession(cookieHeader, secret) {
 }
 
 function sessionCookie(value, req, maxAge = SESSION_TTL_SEC) {
- const isHttps = new URL(req.url).protocol === 'https:'
- return `${COOKIE}=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${isHttps ? '; Secure' : ''}`
+ const url = new URL(req.url)
+ const proto = req.headers.get('x-forwarded-proto') || url.protocol.replace(':', '')
+ const isHttps = proto === 'https'
+ const origin = req.headers.get('origin')
+ const crossSite = isHttps && origin && origin !== url.origin
+ const sameSite = crossSite ? 'None' : 'Lax'
+ return `${COOKIE}=${value}; HttpOnly; SameSite=${sameSite}; Path=/; Max-Age=${maxAge}${isHttps || crossSite ? '; Secure' : ''}`
 }
 
 export async function authenticate(req, env) {

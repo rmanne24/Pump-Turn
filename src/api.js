@@ -42,7 +42,7 @@ export async function api(req,db,env={}){
  if(url.pathname==='/api/board')return req.method==='GET'?reply(board(s)):fail('Read only',405)
  if(url.pathname!=='/api/data')return fail('Not found',404)
  if(req.method==='GET'){
-  const list=await db.prepare('SELECT group_id AS id,village,pump,MAX(revision) AS rev FROM village_history WHERE owner_id=? GROUP BY group_id ORDER BY group_id').bind(user).all()
+  const list=await db.prepare('SELECT v.group_id AS id,v.village,v.pump,v.revision AS rev FROM village_history v INNER JOIN (SELECT group_id,MAX(revision) AS max_rev FROM village_history WHERE owner_id=? GROUP BY group_id) latest ON v.group_id=latest.group_id AND v.revision=latest.max_rev WHERE v.owner_id=? ORDER BY v.group_id').bind(user,user).all()
   return reply({...s,groups:list.results,authMode:auth.mode})
  }
  if(!req.headers.get('content-type')?.startsWith('application/json'))return fail('Expected JSON',415)

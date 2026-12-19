@@ -1,0 +1,48 @@
+databases:
+  - name: pumpturn-db
+    plan: free
+    databaseName: pumpturn
+    user: pumpturn
+
+services:
+  - type: web
+    name: pumpturn-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ENVIRONMENT
+        value: production
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pumpturn-db
+          property: connectionString
+      - key: CORS_ORIGIN
+        fromService:
+          type: web
+          name: pumpturn-web
+          property: host
+
+  - type: web
+    name: pumpturn-web
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist/public
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: API_URL
+        fromService:
+          type: web
+          name: pumpturn-api
+          property: host
+    routes:
+      - type: rewrite
+        source: /board
+        destination: /index.html
