@@ -24,10 +24,7 @@ services:
           name: pumpturn-db
           property: connectionString
       - key: CORS_ORIGIN
-        fromService:
-          type: web
-          name: pumpturn-web
-          property: host
+        value: https://pumpturn-web.onrender.com
 
   - type: web
     name: pumpturn-web
@@ -38,10 +35,7 @@ services:
       - key: NODE_VERSION
         value: "24"
       - key: API_URL
-        fromService:
-          type: web
-          name: pumpturn-api
-          property: host
+        value: https://pumpturn-api.onrender.com
     routes:
       - type: rewrite
         source: /board

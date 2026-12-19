@@ -49,6 +49,16 @@ test('Express server handles health, CORS, cross-site cookies, auth, and data pe
   assert.equal(preflight.headers.get('access-control-allow-origin'),'https://pumpturn-web.onrender.com')
   assert.equal(preflight.headers.get('access-control-allow-credentials'),'true')
 
+  const bareApp=createApp(db,{ENVIRONMENT:'production',AUTH_SECRET:'render-test-secret-key-32-characters',CORS_ORIGIN:'pumpturn-web'})
+  const bareServer=await new Promise(resolve=>{const s=bareApp.listen(0,'127.0.0.1',()=>resolve(s))})
+  try{
+   const barePreflight=await fetch(`http://127.0.0.1:${bareServer.address().port}/api/data`,{
+    method:'OPTIONS',
+    headers:{Origin:'https://pumpturn-web.onrender.com'}
+   })
+   assert.equal(barePreflight.headers.get('access-control-allow-origin'),'https://pumpturn-web.onrender.com')
+  }finally{await new Promise(resolve=>bareServer.close(resolve))}
+
   const reg=await fetch(base+'/api/auth/register',{
    method:'POST',
    headers:{

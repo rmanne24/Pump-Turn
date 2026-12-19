@@ -5,7 +5,11 @@ import {createPgDB} from './pg-db.js'
 
 function parseOrigins(raw){
  if(!raw)return []
- return String(raw).split(',').map(s=>s.trim()).filter(Boolean).map(s=>/^https?:\/\//.test(s)?s:`https://${s}`)
+ return String(raw).split(',').map(s=>s.trim()).filter(Boolean).map(s=>{
+  if(/^https?:\/\//.test(s))return s.replace(/\/+$/,'')
+  const host=s.includes('.')||s.startsWith('localhost')?s:`${s}.onrender.com`
+  return `https://${host}`
+ })
 }
 
 export function createApp(db,env=process.env){
@@ -51,6 +55,7 @@ export function createApp(db,env=process.env){
     res.setHeader(k,v)
    }
    if(cookies.length)res.setHeader('Set-Cookie',cookies)
+   console.log(`${req.method} ${req.path} -> ${webRes.status}`)
    const buf=Buffer.from(await webRes.arrayBuffer())
    res.send(buf)
   }catch(e){
@@ -68,6 +73,6 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const port=Number(process.env.PORT||4173)
  const app=createApp(db,process.env)
  app.listen(port,'0.0.0.0',()=>{
-  console.log(`PumpTurn API listening on port ${port}`)
+  console.log(`PumpTurn API listening on port ${port} (CORS origins: ${process.env.CORS_ORIGIN||'none'})`)
  })
 }

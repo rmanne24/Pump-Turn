@@ -3,7 +3,14 @@ import {mkdir,cp,readFile,writeFile} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
 import {makeDownloads} from './package-demo.mjs'
 const rawApi=(process.env.API_URL||process.env.VITE_API_URL||'').trim()
-const apiBase=rawApi?(/^https?:\/\//.test(rawApi)?rawApi:`https://${rawApi}`).replace(/\/+$/,''):''
+const normalizeApi=s=>{
+ if(!s)return ''
+ if(/^https?:\/\//.test(s))return s.replace(/\/+$/,'')
+ const host=s.includes('.')||s.startsWith('localhost')?s:`${s}.onrender.com`
+ return `https://${host}`.replace(/\/+$/,'')
+}
+const apiBase=normalizeApi(rawApi)
+console.log('Frontend API base:',apiBase||'(same-origin)')
 const app=await esbuild.build({entryPoints:['src/app.jsx'],bundle:true,minify:true,outdir:'dist/static',write:false,external:['*.woff2','*.webp'],define:{'process.env.NODE_ENV':'"production"','process.env.PUMPTURN_API_URL':JSON.stringify(apiBase)}})
 const files={}
 const add=(name,mime,data)=>files['/'+name]=[mime,Buffer.from(data).toString('base64')]
