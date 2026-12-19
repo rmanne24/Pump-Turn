@@ -43,7 +43,7 @@ function AuthGate({onSuccess}){
 }
 function App(){
  const [s,set]=state(),[err,error]=state(''),[authNeeded,setAuthNeeded]=state(false),[busy,lock]=state(false),[page,show]=state('Home'),[modal,open]=state(null),[lang,locale]=state(localStorage.lang||'en'),[fid,select]=state(localStorage.fid||'F001'),[toast,note]=state(''),[day,choose]=state(),[admin,tab]=state('Requests'),[menu,drop]=state(''),[speaking,speakState]=state(false)
- const read=()=>load().then(d=>{set(d);setAuthNeeded(false);error('')}).catch(e=>{if(e?.status===401){setAuthNeeded(true);error('')}else error('Could not load. Please retry.')})
+ const read=()=>load().then(d=>{set(d);setAuthNeeded(false);error('')}).catch(e=>{if(e?.status===401){setAuthNeeded(true);error('')}else error(e?.message||'Could not load. Please retry.')})
  useEffect(()=>{read();window.addEventListener('focus',read);return()=>window.removeEventListener('focus',read)},[])
  useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>note(''),4000);return()=>clearTimeout(timer)},[toast])
  useEffect(()=>{localStorage.lang=lang;document.documentElement.lang=lang},[lang])
